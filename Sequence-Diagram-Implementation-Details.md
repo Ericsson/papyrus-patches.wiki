@@ -15,5 +15,21 @@ We realized that it is basically the root cause of the problem with all the atte
 With this approach we get a simplier, consistent implementation that allows us to provide a better user experience.
 
 # The Logical Model
+The action in the edit policies are converted to actions agains a logical abstraction of sequence diagram. This logical abstraction is composed of nodes, links and clusters:
+- Node: it is the simplest part of the model. It represents simple fragments, such as occurrence specifications or message ends. Nodes are contained in clusters.  A Node may trigger others nodes or cluster through link, for example a send eventtriggers the receive event which can be thw start of a ExecutionSpecification 
 
+- Cluster:  A cluster represents a set of Nodes that should be handle together. A examples is the set of Nodes that represent an Execution Specification defined with:
+  - The start mark, defined with a Occurrence Specification.
+  - The Execution Specification itself.
+  - The end mark, defined with aOccurrenceSpecification. 
+ 
+  The nodes owned by a cluster are treated as one. When the cluster is moved or deleted, its owned nodes are moved or deleted together with it.
+
+- Link: A link represent a message or edge in the diagram. It keeps references to the source and target nodes, which are used to create a node (source) to node/cluster (target) dependencies in the logical model. The links are owned by the Interaction Graph or a Fragment cluster.
+
+- Interaction Graph:
+
+- Fragment cluster:
+
+- Mark Node:
 
