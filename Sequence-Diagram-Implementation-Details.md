@@ -14,22 +14,57 @@ We realized that it is basically the root cause of the problem with all the atte
 
 With this approach we get a simplier, consistent implementation that allows us to provide a better user experience.
 
-# The Logical Model
-The action in the edit policies are converted to actions agains a logical abstraction of sequence diagram. This logical abstraction is composed of nodes, links and clusters:
-- Node: it is the simplest part of the model. It represents simple fragments, such as occurrence specifications or message ends. Nodes are contained in clusters.  A Node may trigger others nodes or cluster through link, for example a send eventtriggers the receive event which can be thw start of a ExecutionSpecification 
+## The Logical Model 
+The implementation make use of a logical model that represent the interaction and the sequence diagram that it can be seen as a directed graph of nodes, groups and links and its dependencies. Ocurrences and message ends are represented as nodes, messages as links, and fragments and execution specification as groups.  
 
-- Cluster:  A cluster represents a set of Nodes that should be handle together. A examples is the set of Nodes that represent an Execution Specification defined with:
+If we take as an example the sequence diagram below:
+
+![](images/sample1.png)
+
+we build this logical model:
+
+![](images/graph_sample1.png)
+
+In this picture every circle represent a node in the logical model, the gray square, represent groups or clusters of nodes. Links are represented by thin blue arrows. The big blue arrows represent group dependencies.
+The dependencies are used to link to find which groups should be handle together as one, when moving or deleting them.  
+
+This view of the diagram is build as an hirarchical graph, as shown in the picture below:
+
+![](images/graph_dependencies1.png)
+
+In reality some of the groups in the picture above, are not created as clusters, but as nodes, as they are one-node group. Inthe picture, black arrows represent a containment relation, blue arrows represent cluster dependencies to apply in a cascade fashion. The red arrows implies a dependency (as the blue ones) but with some constraints imposed by the source group. This is normally represent horizontal structures, such the ones used to represent interaction uses.
+
+The idea with the logical model is that if we want to move the validate() message originated in lifeline :window after the execution first  specification in the same lifeline, it will be enough by removing the 'Send Anchor 1' node from group 2 and inserting it directly in the lifeline after the group 2. Then we re-layout the graph and we have actually move validate() message and all the ones triggered from that point with it. The logical model will provide a command chain to perform all the needed operation on the uml diagram and notation diagrams comparing itself with the actual diagram and uml model.
+
+Using the normal aproach, to do the same operation, it will very difficult if not impossible.
+
+## Logical model Implementation 
+This logical model is implemented using nodes, links and clusters (groups):
+- __Node__: it is the simplest part of the model. It represents simple fragments, such as occurrence specifications or message ends. Nodes are contained in clusters.  A Node may trigger others nodes or cluster through link, for example a send eventtriggers the receive event which can be thw start of a ExecutionSpecification 
+
+- __Mark Node__: A mrk node is a node that represent a graphical mark in the diagram and as such it does not represent a uml element neither it has representation in the notation model as such, but it needs to be handle as node in the logical model. Example of mark nodes are interaction use start and end point, or the send event for a found message.
+
+- __Cluster__:  A cluster represents a set of Nodes that should be handle together. The nodes owned by a cluster are treated as one. When the cluster is moved or deleted, its owned nodes are moved or deleted together with it.  
+  An example, it could be the set of Nodes that represent an Execution Specification defined as:
   - The start mark, defined with a Occurrence Specification.
   - The Execution Specification itself.
   - The end mark, defined with aOccurrenceSpecification. 
- 
-  The nodes owned by a cluster are treated as one. When the cluster is moved or deleted, its owned nodes are moved or deleted together with it.
 
-- Link: A link represent a message or edge in the diagram. It keeps references to the source and target nodes, which are used to create a node (source) to node/cluster (target) dependencies in the logical model. The links are owned by the Interaction Graph or a Fragment cluster.
+- __Link__: A link represent a message or edge in the diagram. It keeps references to the source and target nodes, which are used to create a node (source) to node/cluster (target) dependencies in the logical model. The links are owned by the Interaction Graph or a Fragment cluster.
 
-- Interaction Graph:
+- __Fragment cluster__: A Fragment Cluster represent indivisible structures that extends across Lifeline and are composed of other Cluster}. It is used to represent Interaction Uses, Combined Fragments and Interaction Operands.
 
-- Fragment cluster:
+- __Interaction Graph__:  The Interaction Graph represent a Interaction and encapsulates the dependencies and the composition of the Interaction Fragments in the Interaction.  
+It maintains a ordered list clusters representing the Lifelines, a list of fragment clusters representing  Combined Fragments and Interaction Uses, and a list of nodes representing floating elements, like Gates or marks associated to lost or found messages.  
 
-- Mark Node:
+A high level view of the model is shown in this diagram. 
 
+![](images/graph.png)
+
+The elements in the model keep a reference to the notation view, uml element and edit part that represent. In addition to that the Interaction graph also keep a reference to the diagram, diagram edit part and the edit part viewer as shown in the picture below.
+
+![](images/node.png)
+
+## Command chain
+
+## Element Types
