@@ -1,3 +1,4 @@
+# Papyrus Patches
 The GitHub repository papyrus-patches collects a number of fixes an improvements for Eclipse Papyrus modeling tool.
 
 ## Sequence Diagram
